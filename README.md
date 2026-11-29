@@ -1,8 +1,8 @@
 # Data Bazaar v0
 
-A toy simulation of one data sale in which AI agents bargain for a consumer and a firm. It shows how gaps in agent strength and agent knowledge shift who gets the surplus, and how often deals fail.
+I simulate one data sale where AI agents bargain for a consumer and a firm. The question is what happens when one side's agent is weaker or knows less: who ends up with the surplus, and how often the deal just falls apart.
 
-> **Limitations.** This is a toy that illustrates an argument. It has one consumer, one firm, fixed numbers and a simple price rule. It proves nothing about real data markets.
+It's a toy. One consumer, one firm, fixed numbers, a simple price rule. It doesn't prove anything about real data markets, it's just there to make the argument concrete.
 
 ## The model
 
@@ -17,7 +17,7 @@ Each agent reports its principal's number with noise:
 
 $$\hat r = r + \varepsilon_c, \qquad \hat v = v + \varepsilon_f, \qquad \varepsilon \sim N(0, \sigma^2)$$
 
-The bazaar sees only $\hat r$, $\hat v$, $b_c$, $b_f$. It sets the consumer's share $\beta$ and the price:
+The bazaar only sees $\hat r$, $\hat v$, $b_c$, $b_f$. From those it sets the consumer's share $\beta$ and the price:
 
 $$\beta = \frac{b_c}{b_c + b_f}, \qquad p = \begin{cases} \hat r + \beta(\hat v - \hat r) & \text{if } \hat r \le \hat v \\ \text{no deal} & \text{otherwise} \end{cases}$$
 
@@ -32,16 +32,16 @@ A **lost deal** is no deal even though $r \le v$ (lost value $= v - r$). A **bad
 ## Assumptions
 
 1. One consumer, one firm, one unit of data, sold whole or not at all.
-2. Fixed true values r = 4 and v = 10. The specific numbers are ad hoc. What drives the results is the $6 gap compared with the agents' noise.
-3. Each agent reports its side's true value plus normal noise with mean zero, independent across agents. Strong agents have sigma = 0.5, weak agents sigma = 3. The noise shape is ad hoc; clipped and lognormal versions give the same direction of results.
-4. Agents report truthfully. They don't shade their guesses on purpose and have no beliefs about the other side, so there is no equilibrium to solve.
+2. Fixed true values r = 4 and v = 10. The exact numbers are ad hoc. What actually drives the results is the 6 dollar gap compared with the agents' noise.
+3. Each agent reports its side's true value plus normal noise with mean zero, independent across agents. Strong agents have sigma = 0.5, weak agents sigma = 3. The noise shape is ad hoc too, but clipped and lognormal versions point the same way (see Robustness).
+4. Agents report truthfully. They don't shade their guesses on purpose and have no beliefs about the other side, so there's no equilibrium to solve.
 5. A deal happens if and only if r_hat <= v_hat.
-6. Price p = (1 - beta) * r_hat + beta * v_hat, so it always lands between the two reports. This is a standard rule from the bargaining literature, but it is assumed, not derived.
-7. Beta = b_c / (b_c + b_f), with strong b = 2 and weak b = 1. This is the most ad hoc choice: theory doesn't settle how bargaining strength becomes a share of the surplus.
+6. Price p = (1 - beta) * r_hat + beta * v_hat, so it always lands between the two reports. It's a standard rule from the bargaining literature, but I assume it, I don't derive it.
+7. Beta = b_c / (b_c + b_f), with strong b = 2 and weak b = 1. Honestly the most ad hoc choice here. I couldn't find a settled answer in the theory for how bargaining strength turns into a share of the surplus.
 8. One shot. No renegotiation, and walking away pays zero to both sides, so refusing costs nothing.
-9. Risk neutral: outcomes are judged by averages.
+9. Risk neutral, so outcomes are judged by averages.
 
-The lost-deal rate depends only on assumptions 2 and 3. The split between consumer and firm depends on 6 and 7, so the blog figure beta_range.png shows it across every beta from 0 to 1.
+The lost-deal rate depends only on assumptions 2 and 3. The split between consumer and firm depends on 6 and 7, which is why I made beta_range.png (below), which shows the split for every beta from 0 to 1.
 
 ## Step A: bargaining only ($\sigma = 0$)
 
@@ -69,19 +69,27 @@ Rates are shares of all draws. The formula column is $\Phi\left(-\frac{v - r}{\s
 *2,000 weak/weak draws of the two reports, colored by outcome. The lines mark where deals fail or land at a bad price.*
 
 ![Surplus split](figures/surplus_split.png)
-*Mean CS, FS and lost value per scenario. Every bar totals $6.*
+*Mean CS, FS and lost value per scenario. Every bar adds up to 6 dollars.*
 
 ![Consumer gain histogram](figures/consumer_gain_hist.png)
-*Consumer surplus on completed deals with a strong firm agent. With normal noise, a weak consumer agent sells below the minimum in 2.47% of completed deals (2.41% of all draws), a strong one in 0%. That rate depends on the noise shape: with clipped or lognormal noise it is 0% here, because a bad sale would need a negative report (see Robustness).*
+*Consumer surplus on completed deals with a strong firm agent. With normal noise, a weak consumer agent sells below its minimum in 2.47% of completed deals (2.41% of all draws), a strong one never does. That rate depends on the noise shape. With clipped or lognormal noise it's 0% here, since a bad sale would need a negative report (see Robustness).*
 
 ![Noise sweep](figures/noise_sweep.png)
-*Lost deal rate as both agents get noisier: the simulation tracks the formula.*
+*Lost deal rate as both agents get noisier, the simulation lines up with the formula very closely.*
+
+## Blog figures
+
+![Who gets the 6 dollars](figures/blog/who_gets_the_6.png)
+*Where the 6 dollars of surplus end up in each scenario.*
+
+![Beta range](figures/blog/beta_range.png)
+*Consumer and firm surplus for every beta from 0 to 1.*
 
 ## Robustness
 
-Does the learning result (Step B) depend on the normal noise or on the size of the deal zone? Every case: weak consumer agent vs strong firm agent ($\sigma_f = 0.5$), $\beta = 1/2$, $r = 4$, 100,000 draws, seed 0. The noise shape is applied to both agents' reports. Benchmark CS $= (v - r)/2$.
+I wanted to check whether Step B only works because I picked normal noise, or because of how wide the deal zone is. Every case here is a weak consumer agent vs a strong firm agent ($\sigma_f = 0.5$), $\beta = 1/2$, $r = 4$, 100,000 draws, seed 0. The noise shape is applied to both agents' reports. Benchmark CS $= (v - r)/2$.
 
-- **a) Noise shape** ($v = 10$, $\sigma_c = 3$). *Normal* is the baseline. *Clipped* is the normal report, floored at 0 dollars. *Lognormal* is $\text{true} \cdot e^{z}$, $z \sim N(-s^2/2, s^2)$, $s = \sqrt{\ln(1 + (\sigma/\text{true})^2)}$: same mean and same dollar standard deviation as the normal report, but always positive and skewed right.
+- **a) Noise shape** ($v = 10$, $\sigma_c = 3$). *Normal* is the baseline. *Clipped* is the normal report, floored at 0 dollars. *Lognormal* is $\text{true} \cdot e^{z}$, $z \sim N(-s^2/2, s^2)$, $s = \sqrt{\ln(1 + (\sigma/\text{true})^2)}$, which gives the same mean and the same dollar standard deviation as the normal report, but always positive and skewed right.
 - **b) Grid** (normal noise): deal-zone width $v - r \in \{2, 6, 10\}$, so $v \in \{6, 10, 14\}$; $\sigma_c \in \{1, 2, 3, 5\}$.
 
 | case | noise | $v - r$ | $\sigma_c$ | lost deals | bad sales | bad buys | mean CS | mean FS | benchmark CS |
@@ -102,20 +110,17 @@ Does the learning result (Step B) depend on the normal noise or on the size of t
 | b | normal | 10 | 3 | 0.06% | 0.05% | 0.01% | 5.00 | 5.00 | 5.00 |
 | b | normal | 10 | 5 | 2.39% | 2.33% | 0.42% | 4.74 | 5.02 | 5.00 |
 
-The size of the weak side's loss depends on noise relative to the deal zone, but the direction holds in every case: the weak consumer never comes out ahead of the benchmark. Where the noise is small relative to the zone (no lost deals), the gap is zero to within simulation error; wherever deals are lost, the weak consumer keeps less than the benchmark and less than the firm.
+How much the weak side loses depends on the noise relative to the deal zone, but the weak consumer never comes out ahead of the benchmark in any case. When the noise is small next to the zone and no deals get lost, the gap is basically zero (within simulation error). Once deals start getting lost, the weak consumer keeps less than the benchmark and less than the firm.
 
-Two things to notice. Clipping removes bad sales here but leaves lost deals unchanged, and the consumer still ends below 3 dollars. Lognormal noise also removes bad sales, but its right skew (big over-reports) nearly doubles lost deals, so the weak consumer does worse than under normal noise. The width 6, $\sigma_c = 3$ grid cell reproduces the baseline weak/strong row exactly.
+Clipping removes bad sales here but leaves lost deals where they were, and the consumer still ends up below 3 dollars. Lognormal noise also removes bad sales, but the right skew (big over-reports) nearly doubles lost deals, so the weak consumer actually does worse than with normal noise. (Sanity check: the width 6, $\sigma_c = 3$ cell matches the weak/strong row from Step B exactly.)
 
 ## What I learned
 
-- TODO
-- TODO
-- TODO
+Coming soon after short essay or blog.
 
 ## Next steps
 
-- TODO: combine the bargaining gap (Step A) and the knowledge gap (Step B) in one run.
-- TODO: v1 with cases where $r > v$, so a correct "no deal" is possible.
+Next I will combine the bargaining gap and the noise gap in one run. After that, rich and poor consumers, including cases where no deal is actually the right outcome.
 
 ## How to run
 
@@ -129,3 +134,5 @@ python3 -m pytest
 
 - Karten, Crow & Jin (2026), "Agent Bazaar: Enabling Economic Alignment in Multi-Agent Marketplaces", Princeton.
 - Augusto Gonzalez-Bonorino, "Privacy Brokers" (Substack, Sept 2026).
+
+Code written with help from Claude Code. The model design and write-up are mine.

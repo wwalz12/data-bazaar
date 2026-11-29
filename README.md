@@ -29,6 +29,20 @@ A **lost deal** is no deal even though $r \le v$ (lost value $= v - r$). A **bad
 
 **Benchmark** (full information, equal power): $p^* = 7$, $CS = 3$, $FS = 3$, no lost deals.
 
+## Assumptions
+
+1. One consumer, one firm, one unit of data, sold whole or not at all.
+2. Fixed true values r = 4 and v = 10. The specific numbers are ad hoc. What drives the results is the $6 gap compared with the agents' noise.
+3. Each agent reports its side's true value plus normal noise with mean zero, independent across agents. Strong agents have sigma = 0.5, weak agents sigma = 3. The noise shape is ad hoc; clipped and lognormal versions give the same direction of results.
+4. Agents report truthfully. They don't shade their guesses on purpose and have no beliefs about the other side, so there is no equilibrium to solve.
+5. A deal happens if and only if r_hat <= v_hat.
+6. Price p = (1 - beta) * r_hat + beta * v_hat, so it always lands between the two reports. This is a standard rule from the bargaining literature, but it is assumed, not derived.
+7. Beta = b_c / (b_c + b_f), with strong b = 2 and weak b = 1. This is the most ad hoc choice: theory doesn't settle how bargaining strength becomes a share of the surplus.
+8. One shot. No renegotiation, and walking away pays zero to both sides, so refusing costs nothing.
+9. Risk neutral: outcomes are judged by averages.
+
+The lost-deal rate depends only on assumptions 2 and 3. The split between consumer and firm depends on 6 and 7, so the blog figure beta_range.png shows it across every beta from 0 to 1.
+
 ## Step A: bargaining only ($\sigma = 0$)
 
 | consumer / firm agent | $\beta$ | $p$ | CS | FS |

@@ -192,7 +192,7 @@ write), "Next steps", "Related work":
   in Multi-Agent Marketplaces", Princeton.
 - Augusto Gonzalez-Bonorino, "Privacy Brokers" (Substack, Sept 2026).
 
-Plus a short limitations note: this is a toy.
+Plus a short limitations note: this is a toy, not meant to predict anything real.
 
 ## How to work with the human
 

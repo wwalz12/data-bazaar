@@ -2,7 +2,7 @@
 
 I simulate one data sale where AI agents bargain for a consumer and a firm. The question is what happens when one side's agent is weaker or knows less: who ends up with the surplus, and how often the deal just falls apart.
 
-It's a toy. One consumer, one firm, fixed numbers, a simple price rule. It doesn't prove anything about real data markets, it's just there to make the argument concrete.
+It's just a simple model meant to see what could go wrong. It includes one consumer, one firm, fixed numbers, a simple price rule. It doesn't prove anything about real data markets, it's just there to make the argument concrete.
 
 ## The model
 
@@ -37,8 +37,8 @@ A **lost deal** is no deal even though $r \le v$ (lost value $= v - r$). A **bad
 4. Agents report truthfully. They don't shade their guesses on purpose and have no beliefs about the other side, so there's no equilibrium to solve.
 5. A deal happens if and only if r_hat <= v_hat.
 6. Price p = (1 - beta) * r_hat + beta * v_hat, so it always lands between the two reports. It's a standard rule from the bargaining literature, but I assume it, I don't derive it.
-7. Beta = b_c / (b_c + b_f), with strong b = 2 and weak b = 1. Honestly the most ad hoc choice here. I couldn't find a settled answer in the theory for how bargaining strength turns into a share of the surplus.
-8. One shot. No renegotiation, and walking away pays zero to both sides, so refusing costs nothing.
+7. Beta = b_c / (b_c + b_f), with strong b = 2 and weak b = 1. The most ad hoc choice here, I couldn't find a settled answer in the theory for how bargaining strength turns into a share of the surplus.
+8. One shot, meaning no renegotiation and walking away pays zero to both sides, so refusing costs nothing.
 9. Risk neutral, so outcomes are judged by averages.
 
 The lost-deal rate depends only on assumptions 2 and 3. The split between consumer and firm depends on 6 and 7, which is why I made beta_range.png (below), which shows the split for every beta from 0 to 1.

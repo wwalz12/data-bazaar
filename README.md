@@ -80,10 +80,10 @@ Rates are shares of all draws. The formula column is $\Phi\left(-\frac{v - r}{\s
 ## Blog figures
 
 ![Who gets the 6 dollars](figures/blog/who_gets_the_6.png)
-*Where the 6 dollars of surplus end up in each scenario.*
+*Average outcome over 100,000 simulated sales per scenario. A lost deal counts as 0 dollars for both sides. The price is an even split between the two agents' guesses (β = ½) in every bar.*
 
 ![Beta range](figures/blog/beta_range.png)
-*Consumer and firm surplus for every beta from 0 to 1.*
+*Your agent weak, the company's strong, across every possible split. The lost value doesn't depend on β, and the gap between the solid and dashed blue lines is what a weak agent costs you at each split.*
 
 ## Robustness
 
@@ -132,6 +132,7 @@ python3 -m pytest
 
 ## Related work
 
+- Chatterjee & Samuelson (1983), "Bargaining under Incomplete Information", *Operations Research* 31(5), 835–851. The price rule in assumption 6 is their k-double auction rule.
 - Karten, Crow & Jin (2026), "Agent Bazaar: Enabling Economic Alignment in Multi-Agent Marketplaces", Princeton.
 - Augusto Gonzalez-Bonorino, "Privacy Brokers" (Substack, Sept 2026).
 

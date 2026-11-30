@@ -22,15 +22,15 @@ The owner is an econ student learning to code. Clarity beats cleverness.
 
 - Plain Python. Only numpy, pandas, matplotlib, scipy, pytest. No
   frameworks, no network access, no language models.
-- Keep it simple and readable. Short functions, plain names, comments that
+- Simple and readable. Short functions, plain names, comments that
   explain the economics as well as the code.
 - Model objects are small `@dataclass`es. A dataclass may have a short
   method (e.g. `Agent.report`). No inheritance, no class hierarchies.
 - Every function has a short docstring saying what it computes.
 - Randomness only through `numpy.random.default_rng(seed)`. Same seed,
   same output, always. Default seed: 0.
-- Do not add features beyond this spec. If something is ambiguous, ask the
-  human. If something seems missing, leave a `TODO` comment and ask.
+- Do not add features beyond this spec. If something is ambiguous, ask.
+  If something seems missing, leave a `TODO` comment and ask.
 - Do not change any number in the model spec without asking.
 
 ## File layout

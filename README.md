@@ -19,7 +19,9 @@ $$\hat r = r + \varepsilon_c, \qquad \hat v = v + \varepsilon_f, \qquad \varepsi
 
 The bazaar only sees $\hat r$, $\hat v$, $b_c$, $b_f$. From those it sets the consumer's share $\beta$ and the price:
 
-$$\beta = \frac{b_c}{b_c + b_f}, \qquad p = \begin{cases} \hat r + \beta(\hat v - \hat r) & \text{if } \hat r \le \hat v \\ \text{no deal} & \text{otherwise} \end{cases}$$
+```math
+\beta = \frac{b_c}{b_c + b_f}, \qquad p = \begin{cases} \hat r + \beta(\hat v - \hat r) & \text{if } \hat r \le \hat v \\ \text{no deal} & \text{otherwise} \end{cases}
+```
 
 Outcomes are scored with the **true** $r$ and $v$:
 
@@ -32,16 +34,16 @@ A **lost deal** is no deal even though $r \le v$ (lost value $= v - r$). A **bad
 ## Assumptions
 
 1. One consumer, one firm, one unit of data, sold whole or not at all.
-2. Fixed true values r = 4 and v = 10. The exact numbers are ad hoc. What actually drives the results is the 6 dollar gap compared with the agents' noise.
-3. Each agent reports its side's true value plus normal noise with mean zero, independent across agents. Strong agents have sigma = 0.5, weak agents sigma = 3. The noise shape is ad hoc too, but clipped and lognormal versions point the same way (see Robustness).
+2. Fixed true values $r = 4$ and $v = 10$. The exact numbers are ad hoc. What actually drives the results is the 6 dollar gap compared with the agents' noise.
+3. Each agent reports its side's true value plus normal noise with mean zero, independent across agents. Strong agents have $\sigma = 0.5$, weak agents $\sigma = 3$. The noise shape is ad hoc too, but clipped and lognormal versions point the same way (see Robustness).
 4. Agents report truthfully. They don't shade their guesses on purpose and have no beliefs about the other side, so there's no equilibrium to solve.
-5. A deal happens if and only if r_hat <= v_hat.
-6. Price p = (1 - beta) * r_hat + beta * v_hat, so it always lands between the two reports. It's a standard rule from the bargaining literature, but I assume it, I don't derive it.
-7. Beta = b_c / (b_c + b_f), with strong b = 2 and weak b = 1. The most ad hoc choice here, I couldn't find a settled answer in the theory for how bargaining strength turns into a share of the surplus.
+5. A deal happens if and only if $\hat r \le \hat v$.
+6. Price $p = (1 - \beta)\,\hat r + \beta\,\hat v$, so it always lands between the two reports. It's a standard rule from the bargaining literature, but I assume it, I don't derive it.
+7. $\beta = b_c / (b_c + b_f)$, with strong $b = 2$ and weak $b = 1$. The most ad hoc choice here, I couldn't find a settled answer in the theory for how bargaining strength turns into a share of the surplus.
 8. One shot, meaning no renegotiation and walking away pays zero to both sides, so refusing costs nothing.
 9. Risk neutral, so outcomes are judged by averages.
 
-The lost-deal rate depends only on assumptions 2 and 3. The split between consumer and firm depends on 6 and 7, which is why I made beta_range.png (below), which shows the split for every beta from 0 to 1.
+The lost-deal rate depends only on assumptions 2 and 3. The split between consumer and firm depends on 6 and 7, which is why I made beta_range.png (below), which shows the split for every $\beta$ from 0 to 1.
 
 ## Step A: bargaining only ($\sigma = 0$)
 
@@ -90,7 +92,7 @@ Rates are shares of all draws. The formula column is $\Phi\left(-\frac{v - r}{\s
 I wanted to check whether Step B only works because I picked normal noise, or because of how wide the deal zone is. Every case here is a weak consumer agent vs a strong firm agent ($\sigma_f = 0.5$), $\beta = 1/2$, $r = 4$, 100,000 draws, seed 0. The noise shape is applied to both agents' reports. Benchmark CS $= (v - r)/2$.
 
 - **a) Noise shape** ($v = 10$, $\sigma_c = 3$). *Normal* is the baseline. *Clipped* is the normal report, floored at 0 dollars. *Lognormal* is $\text{true} \cdot e^{z}$, $z \sim N(-s^2/2, s^2)$, $s = \sqrt{\ln(1 + (\sigma/\text{true})^2)}$, which gives the same mean and the same dollar standard deviation as the normal report, but always positive and skewed right.
-- **b) Grid** (normal noise): deal-zone width $v - r \in \{2, 6, 10\}$, so $v \in \{6, 10, 14\}$; $\sigma_c \in \{1, 2, 3, 5\}$.
+- **b) Grid** (normal noise): deal-zone width $`v - r \in \{2, 6, 10\}`$, so $`v \in \{6, 10, 14\}`$; $`\sigma_c \in \{1, 2, 3, 5\}`$.
 
 | case | noise | $v - r$ | $\sigma_c$ | lost deals | bad sales | bad buys | mean CS | mean FS | benchmark CS |
 |---|---|---|---|---|---|---|---|---|---|
@@ -136,4 +138,4 @@ python3 -m pytest
 - Karten, Crow & Jin (2026), "Agent Bazaar: Enabling Economic Alignment in Multi-Agent Marketplaces", Princeton.
 - Augusto Gonzalez-Bonorino, "Privacy Brokers" (Substack, Sept 2026).
 
-Code written with help from Claude Code. The model design and write-up are mine.
+Code written with help from Claude Code.

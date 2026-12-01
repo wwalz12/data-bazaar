@@ -138,4 +138,4 @@ python3 -m pytest
 - Karten, Crow & Jin (2026), "Agent Bazaar: Enabling Economic Alignment in Multi-Agent Marketplaces", Princeton.
 - Augusto Gonzalez-Bonorino, "Privacy Brokers" (Substack, Sept 2026).
 
-Code written with help from Claude Code.
+Simulation code written with help from Claude Code, model design and writeup are my own.

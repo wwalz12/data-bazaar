@@ -130,7 +130,7 @@ Clipping removes bad sales here but leaves lost deals where they were, and the c
 
 ## What I learned
 
-A weak agent creates this snowball effect. Not only does it get you a worse price, but loses deals that should have happened, and the person it works for ends up paying for it. I also learned to separate what the model actually pins down (how much value gets lost) from what it doesn't (how the rest gets split), which is why I show the split across every β instead of cherry-picking one. More in the essay: [A Seat at the Data Bazaar](writeup/a-seat-at-the-data-bazaar-v0.pdf).
+A weak agent is a double hit. Not only does it get you a worse price, it also loses deals that should have happened, and the person it works for ends up paying for it. I also learned to separate what the model actually pins down (how much value gets lost) from what it doesn't (how the rest gets split), which is why I show the split across every β instead of cherry-picking one. More in the essay: [A Seat at the Data Bazaar](<writeup/A Seat at the Data Bazaar.pdf>).
 
 ## Next steps
 

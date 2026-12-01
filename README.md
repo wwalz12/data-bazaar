@@ -4,6 +4,18 @@ I simulate one data sale where AI agents bargain for a consumer and a firm. The 
 
 It's just a simple model meant to see what could go wrong. It includes one consumer, one firm, fixed numbers, a simple price rule. It doesn't prove anything about real data markets, it's just there to make the argument concrete.
 
+## Why this exists
+
+The idea started with a 2011 story: two US malls tracked shoppers' phones to build heat maps of foot traffic, and one commenter under the Ars Technica article replied, "Pay me if you want data about me." Augusto Gonzalez-Bonorino's "Privacy Brokers" post imagines a fix: everyone gets an AI agent that negotiates over their data. My question was simpler. Does an agent actually help the person it works for?
+
+v0 is my core hypothesis, written down before any further version. It bets on three things:
+
+- Lost deals come from the agents' noise compared with the gap between the two true values.
+- The split comes from β, which theory doesn't pin down for AI agents, so I report it across every value.
+- The side with the weaker agent eats most of the loss.
+
+Later versions (a matching model, representative agents, a β derived from something like patience) are technical changes, not new ideas. They'll change the numbers and who ends up with which agent, but the mechanism stays the same: noisy agents lose deals, and the weak side pays for it.
+
 ## The model
 
 A consumer has a private **reservation price** $r = 4$ (the lowest price they would accept for their data). A firm has a private **value** $v = 10$ (the most it would pay). Each side has an AI agent of type *strong* or *weak*:
@@ -38,8 +50,8 @@ A **lost deal** is no deal even though $r \le v$ (lost value $= v - r$). A **bad
 3. Each agent reports its side's true value plus normal noise with mean zero, independent across agents. Strong agents have $\sigma = 0.5$, weak agents $\sigma = 3$. The noise shape is ad hoc too, but clipped and lognormal versions point the same way (see Robustness).
 4. Agents report truthfully. They don't shade their guesses on purpose and have no beliefs about the other side, so there's no equilibrium to solve.
 5. A deal happens if and only if $\hat r \le \hat v$.
-6. Price $p = (1 - \beta)\,\hat r + \beta\,\hat v$, so it always lands between the two reports. It's a standard rule from the bargaining literature, but I assume it, I don't derive it.
-7. $\beta = b_c / (b_c + b_f)$, with strong $b = 2$ and weak $b = 1$. The most ad hoc choice here, I couldn't find a settled answer in the theory for how bargaining strength turns into a share of the surplus.
+6. Price $`p = (1 - \beta)\hat r + \beta\hat v`$, so it always lands between the two reports. It's a standard rule from the bargaining literature, but I assume it, I don't derive it.
+7. $`\beta = b_c / (b_c + b_f)`$, with strong $b = 2$ and weak $b = 1$. The most ad hoc choice here. Theory ties bargaining shares to things like patience (Rubinstein 1982), but nothing tells me how an AI agent's strength maps onto $\beta$. Step B and the blog figures fix $\beta = 1/2$ instead.
 8. One shot, meaning no renegotiation and walking away pays zero to both sides, so refusing costs nothing.
 9. Risk neutral, so outcomes are judged by averages.
 
@@ -79,7 +91,7 @@ Rates are shares of all draws. The formula column is $\Phi\left(-\frac{v - r}{\s
 ![Noise sweep](figures/noise_sweep.png)
 *Lost deal rate as both agents get noisier, the simulation lines up with the formula very closely.*
 
-## Blog figures
+## Writeup figures
 
 ![Who gets the 6 dollars](figures/blog/who_gets_the_6.png)
 *Average outcome over 100,000 simulated sales per scenario. A lost deal counts as 0 dollars for both sides. The price is an even split between the two agents' guesses (β = ½) in every bar.*
@@ -118,11 +130,12 @@ Clipping removes bad sales here but leaves lost deals where they were, and the c
 
 ## What I learned
 
-Coming soon after short essay or blog.
+A weak agent creates this snowball effect. Not only does it get you a worse price, but loses deals that should have happened, and the person it works for ends up paying for it. I also learned to separate what the model actually pins down (how much value gets lost) from what it doesn't (how the rest gets split), which is why I show the split across every β instead of cherry-picking one. More in the essay: [A Seat at the Data Bazaar](writeup/a-seat-at-the-data-bazaar-v0.pdf).
 
 ## Next steps
 
-Next I will combine the bargaining gap and the noise gap in one run. After that, rich and poor consumers, including cases where no deal is actually the right outcome.
+- **v0.1:** combine the bargaining gap ($b$) and the noise gap ($\sigma$) in one run.
+- **v1:** a matching model with representative agents, so $\beta$ comes out of the model instead of being assumed. Then rich and poor consumers, including cases where no deal is actually the right outcome, and the question the essay ends on: who ends up with which agent.
 
 ## How to run
 
@@ -135,7 +148,15 @@ python3 -m pytest
 ## Related work
 
 - Chatterjee & Samuelson (1983), "Bargaining under Incomplete Information", *Operations Research* 31(5), 835–851. The price rule in assumption 6 is their k-double auction rule.
+- Rubinstein (1982), "Perfect Equilibrium in a Bargaining Model", *Econometrica* 50(1), 97–109. Derives bargaining shares from patience.
+- Tamer (2010), "Partial Identification in Econometrics", *Annual Review of Economics* 2, 167–195. Framing for reporting outcomes as a range instead of fixing $\beta$.
 - Karten, Crow & Jin (2026), "Agent Bazaar: Enabling Economic Alignment in Multi-Agent Marketplaces", Princeton.
-- Augusto Gonzalez-Bonorino, "Privacy Brokers" (Substack, Sept 2026).
+- Gonzalez-Bonorino (2026), "Cookie Smartphones" and "Privacy Brokers", *Augusto's Substack*.
+- Gallagher (2011), "We're watching: Malls track shoppers' cell phone signals to gather marketing data", *Ars Technica*.
+- Lanier & Weyl (2018), "A Blueprint for a Better Digital Society", *Harvard Business Review*.
+- Roth (2007), "Repugnance as a Constraint on Markets", *Journal of Economic Perspectives* 21(3), 37–58, quoting Fox (2006).
+- Acemoglu, Makhdoumi, Malekian & Ozdaglar (2022), "Too Much Data", *AEJ: Microeconomics* 14(4), 218–256.
+
+Full references are in the essay.
 
 Simulation code written with help from Claude Code, model design and writeup are my own.

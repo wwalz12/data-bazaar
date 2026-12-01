@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+\newcommand{\safeimage}[2]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox[c][2in][c]{#1}{\centering Missing: \texttt{#2}}}}%
+}
+
+\title{A Seat at the Data Bazaar\thanks{Proof of concept (v0). Results are preliminary. Code, assumptions and full results:\\ \href{https://github.com/wwalz12/data-bazaar}{\nolinkurl{github.com/wwalz12/data-bazaar}}.}}
+\author{William Walz\textsuperscript{1,2}\\[0.3em]
+\small \href{mailto:williamliwalz@gmail.com}{\texttt{williamliwalz@gmail.com}} \quad\textbar\quad \href{https://www.linkedin.com/in/williamlwalz/}{LinkedIn}}
+\date{\small \textsuperscript{1}\href{https://www.econllm-lab.com/}{EconLLM Lab}, Claremont Graduate University \quad
+      \textsuperscript{2}Pomona College\\[1em]
+      \normalsize December 2026 \textperiodcentered\ Preliminary draft, comments welcome}
+
+\begin{document}
+\maketitle
+
+
+In November 2011, two American malls planned to track shoppers on Black Friday. Sensors were placed around the mall to pick up people's phone signals to build a heat map: which areas were busy, which ads got noticed, which stores people stopped at.
+
+A heatmap seems harmless, since it's simply a picture of crowds. Putting the maps together, however, required the system to follow each phone store to store, which happened automatically. If a shopper didn't want to be tracked, they had to manually turn their phones off.
+
+In the comments under Ars Technica's article (Gallagher, 2011), one reader wrote: ``Pay me if you want data about me.'' The malls dropped the plan within days after Senator Chuck Schumer objected, but nobody got paid. In 2020, Canadian regulators found that a mall company had used cameras in its directory screens to guess the age and gender of about 5 million shoppers (Gilligan, 2020). The tracking had just moved from phones to faces.
+
+Fifteen years after that comment, we still get tracked without compensation, and we still don't have much of a choice.
+
+Augusto Gonzalez-Bonorino, who leads the EconLLM Lab, used this story in ``Cookie Smartphones'' (2026) to ask whether firms could simulate shoppers instead of tracking them. In ``Privacy Brokers'' (2026), he imagines a different fix: everyone gets an AI agent whose only job is to negotiate over their data. My simulation tests a simple version of that thought experiment. What I found is that an agent gets you a seat at the table, but the seat is only as good as the agent.
+
+
+A way to make sense of all this is to ask two questions: are you a part of the deal, and is there a price? Table~\ref{tab:table} lines up some ways data changes hands today, from least say to most. The 2011 mall sits at the top. Shoppers didn't have a say in the deal and weren't paid. Cookie banners seem like a step forward, since at the least, they ask you. But it's a binary accept-or-leave decision anyway. Meta's ad-free subscription in Europe is slightly more volitional, in that there is a price to be freed from ads and data collection. But the company sets this price, and you pay to avoid ads and collection instead of getting paid for your data.
+
+\begin{table}[H]
+\centering
+\caption{Who's at the table?}
+\label{tab:table}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.19\textwidth}
+                              >{\raggedright\arraybackslash}X
+                              >{\raggedright\arraybackslash}p{0.15\textwidth}
+                              >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{How data changes hands} & \textbf{Are you part of the deal?} & \textbf{Is there a price?} & \textbf{Example} \\
+\midrule
+Collection            & No                          & No                 & 2011 mall heat maps, data brokers \\
+Consent banner        & Sort of (accept or leave)   & No                 & Cookie pop-ups \\
+Consent or pay        & Yes                         & Set by company     & Meta's ad-free subscription in the EU \\
+Agent bargaining      & Yes, indirectly             & Negotiated         & ``Privacy Brokers,'' this simulation \\
+Collective bargaining & Yes, as a group             & Negotiated         & Data unions \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.4em}
+\begin{minipage}{\textwidth}
+\footnotesize\textit{Note:} Rows run from least say to most. Lanier and Weyl (2018) call the groups in the last row ``mediators of individual data.''
+\end{minipage}
+\end{table}
+
+Gonzalez-Bonorino's idea is the fourth row. Your agent negotiates for you, so neither side sets the price alone. This row mostly doesn't exist yet. The closest thing I could find is DataBazaar.io, a small marketplace where AI agents buy datasets from sellers. It feels like a bet on where things are going. But even there, the people the data is about don't get a seat.
+
+Since nobody has really built it yet, I figured a simulation would be a good way to explore and see what could go wrong. If row four existed, would it actually help the people stuck in the rows above it? That's the question this experiment asks. The last row about data unions makes sense after the results and will be revisited.
+
+\section*{The bazaar model}
+
+In the basic version, there's one consumer and one company, each with its own agent. Each agent only roughly knows what its side wants, and some know better than others.
+
+It's more intuitive as a story. Say you're selling your bike, and you'd take anything above \$4, while a buyer would pay up to \$10. Neither of you knows the other's number, and you don't talk directly either. Instead, each of you sends a messenger, and the messengers meet at the bazaar.
+
+The problem is that the messengers don't know your ideal numbers perfectly. You told yours ``about \$4,'' and it remembers something close: sometimes \$3, sometimes \$5.50. A strong messenger is usually off by a little, and a weak one can be off by a lot. How badly a messenger misremembers is $\sigma$ (sigma).
+
+At this theoretical bazaar, the messengers compare numbers. If the seller's number is below the buyer's, there's a deal. If not, there's no deal. This is where your messenger's mistakes start to take a toll. Say your messenger thinks you won't sell for less than \$11. The buyer's messenger says the buyer will pay up to \$10, so there's no deal, even though a \$7 sale would've worked for both of you. That's a lost deal.
+
+If there is a deal, something has to pick the price. Say the messengers bring \$5 and \$9. $\beta$ decides what the single price is, within that range. The \$4 between those two numbers is the surplus the messengers see, the extra value they think the deal creates. The real surplus is \$6, from your \$4 to the buyer's \$10, but the bazaar can only split what it sees. If $\beta = 0$, the final price is \$5, and the buyer's side gets the whole \$4 the messengers see. $\beta = 1$ means it's \$9, and you, the seller, get it all. At $\beta = 1/2$, the final price is \$7, split right down the middle. This value comes from how much each messenger haggles. From an economic lens, there doesn't exist one right answer to measure bargaining stubbornness, so I show the whole range.
+
+The bazaar only sees what the messengers say, not your real number. So if your messenger says \$3 instead of \$4, the bazaar could settle on \$3.50, meaning you'd sell your bike for less than you were ever willing to take, amounting to a bad deal.
+
+Essentially, $\sigma$ decides whether there's a deal, and $\beta$ decides where between the two guesses the final price lands. I simulated every pairing of strong and weak agents 100,000 times. The full list of assumptions is in the repo \href{https://github.com/wwalz12/data-bazaar}{\texttt{wwalz12/data-bazaar}}.
+
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}
+\small
+\textbf{The model in symbols.} Your minimum is $r = 4$ and the company's maximum is $v = 10$. Each messenger reports its side's number with a random error:
+\[
+\hat r = r + \varepsilon_c, \qquad \hat v = v + \varepsilon_f, \qquad \varepsilon \sim N(0, \sigma^2), \qquad \sigma_{\text{strong}} = 0.5,\ \ \sigma_{\text{weak}} = 3.
+\]
+A deal happens only if $\hat r \le \hat v$, and the price lands between the two reports:
+\[
+p = \hat r + \beta\,(\hat v - \hat r), \qquad 0 \le \beta \le 1.
+\]
+Gains are scored with the true numbers: you get $p - r$, the company gets $v - p$, and a lost deal wastes the full $v - r = \$6$. The chance a good deal is lost has an exact form:
+\[
+\Pr(\text{lost deal}) = \Phi\!\left(-\frac{v - r}{\sqrt{\sigma_c^2 + \sigma_f^2}}\right),
+\]
+where $\Phi$ is the standard normal distribution function. Lost deals depend on the messengers' noise compared with the \$6 gap, and never on $\beta$. The simulated lost-deal rates match this formula almost exactly, which is how I checked the code.
+\end{minipage}}
+\end{center}
+
+\section*{Who gets the \$6?}
+
+\begin{figure}[ht]
+\centering
+\safeimage{0.8\textwidth}{six_bucks.png}
+\caption{Who gets the \$6? Average outcome over 100,000 simulated sales per scenario. A lost deal counts as \$0 for both sides. The price is set halfway between the two agents' guesses ($\beta = 1/2$) in every bar.}
+\label{fig:six}
+\end{figure}
+
+Figure~\ref{fig:six} shows the average outcome over 100,000 simulations, price invariably set halfway between the two guesses ($\beta = 1/2$). Here, a ``weak'' agent is one that misremembers your number, not one that's bad at haggling.
+
+With perfect agents, the \$6 is split into \$3 for both sides. When both agents are strong, the outcome is essentially identical. Since the consumer's lowest price is \$4 and firm's highest is \$10, the 50-cent error hardly matters.
+
+Once a weak agent comes into the picture, shortcomings arise. First, failed deals occur. When there exists one weak agent on either side, about \$0.15 of the \$6 is lost on average. When both are weak, it's \$0.48. Second, the side with the weak agent bears the cost of the lost deal. When your agent is weak, your share as a consumer drops to \$2.84, while the firm's remains roughly the same. The same happens in reverse if the firm's agent is weak.
+
+Comparing this to the bike story, if your messenger guesses too high, like \$11 or \$12, the deal dies. If it guesses too low, say \$2, the deal goes through at a lower price, sometimes even below the \$4 you'd actually take. Too-high guesses are turned into lost deals, while too-low guesses go through. Either way, a weak agent mostly destroys some of your slice. The average also hides how unpredictable it gets. With a strong agent, a typical deal lands within about \$0.35 of your average gain. With a weak one, it can be off by about \$1.49, so one sale might go well while the next falls through or sells below your minimum. That's what I mean when I say the seat is only as good as the agent. You're at the table either way, but with a weak agent, you have much less control over how the deal turns out.
+
+\begin{figure}[ht]
+\centering
+\safeimage{\textwidth}{beta_range.png}
+\caption{Your agent weak, the company's strong, across every possible split. The lost value doesn't depend on $\beta$, and the gap between the solid and dashed blue lines is what a weak agent costs you at each split.}
+\label{fig:beta}
+\end{figure}
+
+Figure~\ref{fig:beta} holds the agents fixed, yours weak and the company's strong, and displays every possible value of $\beta$. $\beta$ decides the split, and because there's no rule in economics deciding this, I show the whole range instead of just $1/2$. However, two things remain the same. The grey line stays flat at \$0.15, as the same share of deals fail regardless of where price lands. And your line always sits about \$0.15 below where it would've been with a strong agent. At $\beta = 0$, the company has all the bargaining power, so the price is your agent's guess of your minimum. A strong agent gets you nothing and a weak one, often guessing too low loses you money.
+
+\section*{Who gets the weak agent?}
+
+Of course, a considerable gap from real life is that there's no element of wealth in this simulation. There are no rich or poor consumers. Who gets the weak agent is just a setting I change. In real life, however, it wouldn't be arbitrary as it is here. Better agents would likely cost more, the same way better lawyers do.
+
+Wealth also changes the minimum itself. A poorer person's minimum will be lower, not because they care about privacy less, but because they need the money more. This is a familiar discussion in both economics and ethics. When transplant doctors proposed compensating kidney donors with a package that included \$5,000 for pain and suffering, Fox (2006, quoted in Roth 2007) objected that the offer might not sway a Fortune 50 CEO, but to someone earning minimum wage it could equal several months' pay. He calls dismissing that risk ``the folly of the privileged, not the reality of the poor.'' Selling plasma to help cover one's rent works similarly. As Gonzalez-Bonorino puts it, ``both choices can be voluntary without being equally attractive.''
+
+This is where a blindspot arises in my model. A poor person needs cash, say to cover rent, so their minimum drops from \$4 to \$1. The firm still pays up to \$10, and the gap now grows from \$6 to \$9. With that much room, the lost-deal rate (even with a weak agent) is substantially lower. With an even split, the price lands around \$5.50. Since their minimum is now \$1, the model scores that as a \$4.50 gain, more than the \$3 they'd get with a \$4 minimum. By the model's math, needing rent money is great for you. But the model doesn't account for whether a low minimum comes from not caring about privacy or from needing rent money. Companies may also pay less for poorer people's data, if advertisers value reaching them less, which would again narrow the gap.
+
+Take students, for example. They're short on cash now, so their minimum is low, but they'll likely earn more later, making their data valuable to companies. That widens the gap and, on paper, the model says they're doing great. In reality, they're selling cheap because they need cash now, and once the data is sold, it can't be taken back.
+
+The next version of the model adds rich and poor consumers and asks who ends up with which agent.
+
+\section*{What is left out}
+
+My model is deliberately simple, a starting point. Three of the most glaring factors it leaves out would likely make things worse for the person, not better.
+
+First, while my agents report honestly, real ones would bluff. They would purposely push their number up or down to get a better price, likely resulting in more lost deals. And since a strong agent would likely bluff better too, the gap between strong and weak agents could grow.
+
+Second, walking away costs nothing in my model. If there's no deal, you just keep your bike. In real life, saying no usually means losing the service. You can't use most apps without accepting their terms and conditions, just as many websites won't let you in until you accept cookies or turn off your adblocker. It's the same ultimatum the 2011 shoppers had: accept, or turn your phone off. When saying no means losing something, you end up accepting offers you'd otherwise turn down.
+
+Third, my model treats each person's data as separate. In reality, your data reveals things about people like you. In economics, this is an externality: your choice places a cost on someone outside the deal, the way a factory's smoke drifts into a neighborhood. Acemoglu et al.\ (2022) show that once others have sold, your own data becomes worth less to protect, which pushes prices down for everyone.
+
+All three make things more difficult for the person trying to sell their data. A real version of this bazaar would probably be harsher than mine, so if anything, my results are too optimistic.
+
+There's one more question my model takes for granted: who runs your agent, and how does it get paid? If a company builds it and profits from your deals, its interests may not match yours. ``Privacy Brokers'' raises the same worry: ``we risk replacing one intermediary with another.''
+
+\section*{Back to the table}
+
+To bring it back to the last row of Table~\ref{tab:table}, my results point to two problems with individual agents. Some people get worse ones than others and few people can really walk away. Collective bargaining addresses both. Lanier and Weyl (2018) argue people should be paid for the data they create online and propose groups they call ``mediators of individual data.'' Think of them as data unions: they bargain with tech companies on their members' behalf, the way a labor union bargains with an employer. Because everyone shares one agent, the wealthy can't buy an unfair advantage, and the collective threat to walk away gives the group real leverage.
+
+One agent, however, can't fit varying preferences. Someone who cares very much about privacy and someone who desperately needs rent money want drastically different deals, and a pooled agent fixes the inequality partly by treating them the same. Whoever runs the data union also has power over everyone in it.
+
+I don't know yet whether that tradeoff is worth it, and that's what I want to model next. The 2011 commenter asked to be paid, but the harder question is who would negotiate that for him.
+
+\section*{Acknowledgments}
+
+Thanks to Augusto Gonzalez-Bonorino for the thought experiments this builds on and for feedback on the model.
+
+\section*{References}
+
+\begin{list}{}{\leftmargin=1.5em \itemindent=-1.5em \itemsep=0.35em \parsep=0pt}
+\small
+\item Acemoglu, D., Makhdoumi, A., Malekian, A., \& Ozdaglar, A. (2022). Too much data: Prices and inefficiencies in data markets. \textit{American Economic Journal: Microeconomics}, 14(4), 218--256.
+
+\item Chatterjee, K., \& Samuelson, W. (1983). Bargaining under incomplete information. \textit{Operations Research}, 31(5), 835--851.
+
+\item Fox, M. D. (2006). The price is wrong: The moral cost of living donor inducements. \textit{American Journal of Transplantation}, 6(11), 2529--2530.
+
+\item Gallagher, S. (2011, November). We're watching: Malls track shoppers' cell phone signals to gather marketing data. \textit{Ars Technica}. \url{https://arstechnica.com/information-technology/2011/11/were-watching-malls-track-shoppers-cell-phone-signals-to-gather-marketing-data/}
+
+\item Gallagher, S. (2011, November). Mall owners pull plug on cellular tracking, for now. \textit{Ars Technica}. \url{https://arstechnica.com/tech-policy/2011/11/mall-owners-pull-plug-on-cellular-tracking-for-now/}
+
+\item Gilligan, M. (2020, October 29). Cadillac Fairview covertly collected images of 5M shoppers across Canada: Privacy commissioners. \textit{Global News}. \url{https://globalnews.ca/news/7429905/cadillac-fairview-facial-recognition-investgation-findings/}
+
+\item Gonzalez-Bonorino, A. (2026, September 15). Cookie Smartphones. \textit{Augusto's Substack}. \url{https://augustogbonorino.substack.com}
+
+\item Gonzalez-Bonorino, A. (2026, September 21). Privacy Brokers. \textit{Augusto's Substack}. \url{https://augustogbonorino.substack.com}
+
+\item Lanier, J., \& Weyl, E. G. (2018). A blueprint for a better digital society. \textit{Harvard Business Review}. \url{https://hbr.org/2018/09/a-blueprint-for-a-better-digital-society}
+
+\item Roth, A. E. (2007). Repugnance as a constraint on markets. \textit{Journal of Economic Perspectives}, 21(3), 37--58.
+
+\item Walz, W. (2026). Data Bazaar v0 [Code repository]. GitHub. \url{https://github.com/wwalz12/data-bazaar}
+\end{list}
+
+
+\clearpage
+\appendix
+\section*{Appendix: Assumptions and results}
+
+These match the README in the repository (\url{https://github.com/wwalz12/data-bazaar}), which also has the robustness checks, the code and the full results.
+
+\textbf{Assumptions.}
+\begin{enumerate}\small
+\item One consumer, one firm, one unit of data, sold whole or not at all.
+\item Fixed true values $r = 4$ and $v = 10$. The exact numbers are ad hoc. What actually drives the results is the \$6 gap compared with the agents' noise.
+\item Each agent reports its side's true value plus normal noise with mean zero, independent across agents. Strong agents have $\sigma = 0.5$, weak agents $\sigma = 3$. The noise shape is ad hoc too, but clipped and lognormal versions point the same way (see the repo).
+\item Agents report truthfully. They don't shade their guesses on purpose and have no beliefs about the other side, so there's no equilibrium to solve.
+\item A deal happens if and only if $\hat r \le \hat v$.
+\item Price $p = (1 - \beta)\,\hat r + \beta\,\hat v$, so it always lands between the two reports. It's a standard rule from the bargaining literature (Chatterjee \& Samuelson, 1983), but I assume it, I don't derive it.
+\item $\beta = b_c / (b_c + b_f)$, with strong $b = 2$ and weak $b = 1$. The most ad hoc choice here, I couldn't find a settled answer in the theory for how bargaining strength turns into a share of the surplus.
+\item One shot, meaning no renegotiation and walking away pays zero to both sides, so refusing costs nothing.
+\item Risk neutral, so outcomes are judged by averages.
+\end{enumerate}
+
+\textbf{Results with $\beta = 1/2$} (100,000 draws per scenario). Rates are shares of all draws. ``Formula'' is the exact lost-deal probability above. ``Spread'' is the standard deviation of your gain.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+\shortstack[l]{Your agent /\\company's} & \shortstack{Lost\\deals} & Formula & \shortstack{Bad\\sales} & \shortstack{Bad\\buys} & \shortstack{Your\\gain} & \shortstack{Company's\\gain} & Spread \\
+\midrule
+Strong / strong & 0.00\% & 0.00\% & 0.00\% & 0.00\% & \$3.00 & \$3.00 & \$0.35 \\
+Weak / strong   & 2.49\% & 2.43\% & 2.41\% & 0.69\% & \$2.84 & \$3.01 & \$1.49 \\
+Strong / weak   & 2.42\% & 2.43\% & 0.76\% & 2.37\% & \$3.01 & \$2.85 & \$1.50 \\
+Weak / weak     & 7.99\% & 7.86\% & 7.19\% & 7.27\% & \$2.76 & \$2.76 & \$2.19 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
